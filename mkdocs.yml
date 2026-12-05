@@ -1,0 +1,21 @@
+site_name: backstage-app-gitops — Backstage in production
+site_description: How the Backstage portal is deployed, configured, watched and fixed
+nav:
+  - Start here: index.md
+  - From a commit to production: shipping.md
+  - What runs: what-runs.md
+  - Secrets and config: secrets-and-config.md
+  - Monitoring: monitoring.md
+  - Runbook: runbook.md
+  - Setup from scratch: setup.md
+plugins:
+  - techdocs-core
+markdown_extensions:
+  - admonition
+  - attr_list
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format

@@ -1,0 +1,21 @@
+{
+  "nsKey": "backstage",
+  "port": 7007,
+  "memoryMi": 1536,
+  "replicas": 1,
+  "healthPath": "/.backstage/health/v1/liveness",
+  "publicUrl": false,
+  "redis": false,
+  "config": [],
+  "secrets": [],
+  "platform": {
+    "envs": ["prod"],
+    "helmValues": "apps/prod/values.yaml",
+    "argocdApps": { "prod": "prod-backstage" },
+    "infisicalProject": "backstage",
+    "secretStore": "infisical-backstage",
+    "externalSecret": "backstage-secrets",
+    "deployment": "backstage",
+    "autoSync": true
+  }
+}

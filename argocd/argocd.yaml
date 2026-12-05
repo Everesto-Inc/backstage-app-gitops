@@ -1,0 +1,25 @@
+# ArgoCD Application prod-backstage — Backstage itself, env prod (name = <env>-backstage = its namespace).
+# Applied by hand (platform-team, on the control-plane), together with argocd/appproject.yaml (project first):
+#   sudo kubectl apply -n argocd -f argocd/
+#
+# Unlike tenant apps, Backstage syncs AUTOMATICALLY: CI bumps the image tag in apps/prod/values.yaml after every green
+# build on main, ArgoCD applies it within ~3 minutes. selfHeal puts back anything changed by hand in the cluster.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: prod-backstage
+  namespace: argocd
+spec:
+  project: backstage            # argocd/appproject.yaml — only namespace prod-backstage, only this repo + the chart
+  source:
+    repoURL: https://github.com/Everesto-Inc/backstage-app-gitops.git
+    targetRevision: main
+    path: apps/prod             # wrapper chart: official Backstage chart + values + ExternalSecret
+    helm:
+      releaseName: backstage    # keeps resource names "backstage" (Deployment, Service)
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: prod-backstage
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]

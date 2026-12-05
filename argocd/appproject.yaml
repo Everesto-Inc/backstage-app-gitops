@@ -1,0 +1,29 @@
+# ArgoCD project "backstage" — what the Backstage Application may deploy, and from where.
+# Applied by hand (platform-team, on the control-plane), together with argocd/argocd.yaml (project first):
+#   sudo kubectl apply -n argocd -f argocd/
+#
+# Guard rails: a mistake (or a compromised commit) in this repo can only touch namespace prod-backstage, only from
+# the sources below, and can't create cluster-wide objects (ClusterRoles, CRDs, webhooks…) except the namespace.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: backstage
+  namespace: argocd
+spec:
+  description: Backstage developer portal (prod) — https://backstage.everesto.live
+  # Where manifests may come FROM
+  sourceRepos:
+    - https://github.com/Everesto-Inc/backstage-app-gitops.git   # apps/<env>/ (wrapper chart) — this repo
+    - https://backstage.github.io/charts                         # official chart, pulled as a dependency
+  # Where they may be deployed TO
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: prod-backstage
+  # Cluster-scoped objects: only the namespace (needed by CreateNamespace=true)
+  clusterResourceWhitelist:
+    - group: ''
+      kind: Namespace
+  # Namespaced objects: everything, but only inside prod-backstage (see destinations)
+  namespaceResourceWhitelist:
+    - group: '*'
+      kind: '*'
