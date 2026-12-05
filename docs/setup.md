@@ -35,7 +35,7 @@ At <https://infisical.everesto.live>:
 
 1. Project **`backstage`** → environment **`prod`** → root folder `/`: add every key listed in
    [Secrets and config](secrets-and-config.md).
-2. Note the project's **slug** (Settings). It goes into `platform/cluster-secret-store.yaml` in gitops-backstage
+2. Note the project's **slug** (Settings). It goes into `platform/cluster-secret-store.yaml` in Platform_Ops
    (`projectSlug`).
 3. Organization → Access Control → **Identities** → create `k8s-eso` (Universal Auth), add it to project `backstage`
    with role **Viewer** (read only), copy its **Client ID / Client Secret** for step 4.
@@ -47,7 +47,7 @@ At <https://infisical.everesto.live>:
 sudo kubectl -n external-secrets create secret generic infisical-backstage-auth \
   --from-literal=clientId='<client id>' --from-literal=clientSecret='<client secret>'
 
-# from a checkout of Everesto-Inc/gitops-backstage (the platform repo)
+# from a checkout of Everesto-Inc/Platform_Ops (the platform repo)
 sudo kubectl apply -f platform/cluster-secret-store.yaml
 sudo kubectl get clustersecretstore infisical-backstage        # STATUS Valid
 
@@ -104,10 +104,10 @@ Everyone else is refused.
 
 ---
 
-## History: the move from gitops-backstage (December 2026)
+## History: the move from Platform_Ops (December 2026)
 
-Until December 2026, Backstage's deployment lived in `Everesto-Inc/gitops-backstage`, next to the platform files.
-It moved here so Backstage follows the same `<app>-gitops` rule as every other app. Now `gitops-backstage` is only the
+Until December 2026, Backstage's deployment lived in `Everesto-Inc/gitops-backstage` (now renamed `Platform_Ops`), next to the platform files.
+It moved here so Backstage follows the same `<app>-gitops` rule as every other app. Now `Platform_Ops` is only the
 **platform** repo: tenant files, ArgoCD config, the secret store and the read-only role.
 
 The move changed no running object (same Application name, same chart, same values, plus one label). The cut-over was:
@@ -117,4 +117,4 @@ The move changed no running object (same Application name, same chart, same valu
 3. `sudo kubectl apply -n argocd -f argocd/`: the project now allows this repo, and the same app `prod-backstage`
    gets the new `repoURL`. Both are applied in one go, so the app and its project never disagree.
 4. Check `prod-backstage` is Synced / Healthy from the new repo, and only then remove `apps/` and `argocd/` from
-   gitops-backstage. Removing them earlier would make ArgoCD prune Backstage.
+   Platform_Ops. Removing them earlier would make ArgoCD prune Backstage.

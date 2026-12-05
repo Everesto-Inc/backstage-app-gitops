@@ -95,9 +95,9 @@ and password come from Infisical. Things to keep an eye on:
 ## What lives elsewhere
 
 Some cluster objects Backstage depends on belong to the **platform**, not to this app, so they live in
-`Everesto-Inc/gitops-backstage` (the platform gitops repo) and are applied by platform-team:
+`Everesto-Inc/Platform_Ops` (the platform gitops repo) and are applied by platform-team:
 
-| Object | File in gitops-backstage | Why it's not here |
+| Object | File in Platform_Ops | Why it's not here |
 |---|---|---|
 | ClusterSecretStore `infisical-backstage` | `platform/cluster-secret-store.yaml` | its Infisical login lives in namespace `external-secrets`, which this app's project can't touch |
 | ClusterRole `backstage-read` (+ a RoleBinding per tenant namespace) | `platform/backstage-k8s-readonly.yaml`, tenant files | cluster-wide read rights; the `backstage` AppProject deliberately can't create cluster-wide objects |

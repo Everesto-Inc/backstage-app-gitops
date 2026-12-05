@@ -3,7 +3,7 @@
 How **Backstage itself** is deployed: <https://backstage.everesto.live>. ArgoCD reads this repo and keeps the cluster
 in line with it. The code lives in [backstage-app](https://github.com/Everesto-Inc/backstage-app); the platform files
 (tenant guardrails, ArgoCD config, secret store) live in
-[gitops-backstage](https://github.com/Everesto-Inc/gitops-backstage).
+[Platform_Ops](https://github.com/Everesto-Inc/Platform_Ops).
 
 ```
 backstage-app ──Loop CI (all checks green)──▶ ghcr.io/everesto-inc/backstage:sha-xxxxxxx
