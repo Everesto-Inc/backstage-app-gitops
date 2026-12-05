@@ -35,7 +35,7 @@ blocked.
 | ArgoCD `OutOfSync` and stays so | a sync error (bad values, an object the project doesn't allow) | argocd.everesto.live → `prod-backstage` → the sync error message. Fix in git |
 | ArgoCD `Unknown`, "repository not found" | the app points at a repo it can't read | `argocd/argocd.yaml` must point at `backstage-app-gitops` and the AppProject must allow it. Re-apply both ([Setup](setup.md) step 6) |
 | Login loop or "unable to resolve user identity" | not a deployment problem | see backstage-app's operations page |
-| New version not live 20 min after a merge | CI red, or the deploy job failed | backstage-app → Actions → the run. `deploy` red = `GITOPS_PAT` expired or lost access to this repo |
+| New version not live 20 min after a merge | CI red, or the deploy job failed | backstage-app → Actions → the run. `deploy` red at checkout or push = the deploy key was removed here, or `GITOPS_DEPLOY_KEY` doesn't match it |
 
 ## Routine tasks
 
@@ -46,4 +46,4 @@ blocked.
 | Restart without a change (writes) | `sudo kubectl -n prod-backstage rollout restart deployment backstage` (~2 min downtime) |
 | Apply a changed secret now (writes) | see [Secrets](secrets-and-config.md#changing-a-secrets-value) |
 | Upgrade the official chart | bump `version:` in `Chart.yaml`, run `helm dependency update apps/prod` locally (updates `Chart.lock`), compare `helm template` before/after, open a PR |
-| Renew `GITOPS_PAT` | GitHub → fine-grained token, repository **backstage-app-gitops** only, *Contents: read and write* → backstage-app → Settings → Secrets → Actions → `GITOPS_PAT` |
+| Replace the deploy key (if it may have leaked) | new key pair → add it here (*Deploy keys*, write), update `GITOPS_DEPLOY_KEY` in backstage-app, delete the old deploy key ([Setup](setup.md) step 5) |

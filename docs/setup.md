@@ -57,9 +57,21 @@ sudo kubectl apply -f platform/backstage-k8s-readonly.yaml
 
 ## 5. CI secret
 
-`backstage-app` → Settings → Secrets and variables → Actions → **`GITOPS_PAT`**: a fine-grained token with
-*Contents: read and write* on **this repository only**. The `deploy` job uses it to bump the image tag. Also needed:
-**`SONAR_TOKEN`**, an analysis token for SonarQube project `backstage-app`, used by Loop's SonarQube job.
+The `deploy` job pushes the new image tag here with a **deploy key**: an SSH key that can write to this one repository
+and nothing else. It belongs to no person and never expires. Create it once:
+
+```bash
+ssh-keygen -t ed25519 -N '' -C 'backstage-app CI → backstage-app-gitops' -f gitops-deploy-key
+```
+
+- **This repo** → Settings → Deploy keys → *Add deploy key*: paste `gitops-deploy-key.pub`, tick **Allow write
+  access**.
+- **backstage-app** → Settings → Secrets and variables → Actions → *New repository secret* `GITOPS_DEPLOY_KEY`: paste
+  the whole `gitops-deploy-key` file (the private half).
+- Delete both files from your disk.
+
+Also needed in backstage-app: **`SONAR_TOKEN`**, an analysis token for SonarQube project `backstage-app`, used by
+Loop's SonarQube job.
 
 ## 6. ArgoCD
 
@@ -105,7 +117,7 @@ It moved here so Backstage follows the same `<app>-gitops` rule as every other a
 The move changed no running object (same Application name, same chart, same values, plus one label). The cut-over was:
 
 1. Push this repo with `apps/prod` identical to the old one.
-2. Give `GITOPS_PAT` access to this repo.
+2. Add the deploy key here and `GITOPS_DEPLOY_KEY` in backstage-app (step 5).
 3. `sudo kubectl apply -n argocd -f argocd/`: the project now allows this repo, and the same app `prod-backstage`
    gets the new `repoURL`. Both are applied in one go, so the app and its project never disagree.
 4. Check `prod-backstage` is Synced / Healthy from the new repo, and only then remove `apps/` and `argocd/` from

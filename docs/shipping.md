@@ -57,8 +57,8 @@ run the same checks but never publish or deploy.
 ### 2. The deploy job
 
 Right after Publish, the `deploy` job in `backstage-app/.github/workflows/ci.yml` commits the new tag into
-`apps/prod/values.yaml` of **this** repo (`chore: backstage image → sha-xxxxxxx`). It uses the `GITOPS_PAT` secret,
-a fine-grained token that can only write to this repository.
+`apps/prod/values.yaml` of **this** repo (`chore: backstage image → sha-xxxxxxx`). It pushes with a **deploy key**
+(secret `GITOPS_DEPLOY_KEY`): an SSH key that can write to this repository and nothing else.
 
 ### 3. ArgoCD
 
